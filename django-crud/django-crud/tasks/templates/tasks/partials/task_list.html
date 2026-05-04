@@ -1,0 +1,40 @@
+{% if tasks %}
+  {% for task in tasks %}
+  <div class="task-card {% if task.completed %}completed{% endif %}" id="task-{{ task.id }}">
+    <div class="task-info">
+      <h3>{{ task.title }}</h3>
+      <p>{{ task.description|default:"No description" }}</p>
+    </div>
+    <div class="task-right">
+      <span class="badge {% if task.completed %}badge-done{% else %}badge-pending{% endif %}">
+        {% if task.completed %}Completed{% else %}Pending{% endif %}
+      </span>
+      <div class="task-actions">
+        <button
+          class="btn-sm btn-secondary"
+          hx-get="/tasks/{{ task.id }}/edit/"
+          hx-target="#task-{{ task.id }}"
+          hx-swap="outerHTML"
+        >Edit</button>
+        <button
+          class="btn-sm {% if task.completed %}btn-secondary{% else %}btn-success{% endif %}"
+          hx-post="/tasks/{{ task.id }}/toggle/"
+          hx-target="#task-list"
+          hx-swap="innerHTML"
+          hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+        >{% if task.completed %}Undo{% else %}Done{% endif %}</button>
+        <button
+          class="btn-sm btn-danger"
+          hx-post="/tasks/{{ task.id }}/delete/"
+          hx-target="#task-list"
+          hx-swap="innerHTML"
+          hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+          hx-confirm="Delete this task?"
+        >Delete</button>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="empty">No tasks yet. Create your first task above!</div>
+{% endif %}

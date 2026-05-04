@@ -1,0 +1,46 @@
+{% extends "tasks/base.html" %}
+
+{% block content %}
+<div class="hero">
+  <h1>🐍 Django CRUD Tasks</h1>
+  <p>Full-Python task manager — Django + HTMX + MongoDB</p>
+</div>
+
+<!-- Create Form -->
+<div class="card">
+  <h2>Create Task</h2>
+  <div id="form-errors"></div>
+  <form
+    id="create-form"
+    hx-post="/tasks/create/"
+    hx-target="#task-list"
+    hx-swap="innerHTML"
+    hx-on::after-request="if(event.detail.successful) this.reset()"
+  >
+    {% csrf_token %}
+    <label>
+      Title
+      <input type="text" name="title" placeholder="Enter task title" required />
+    </label>
+    <label>
+      Description
+      <textarea name="description" rows="3" placeholder="Enter task description (optional)"></textarea>
+    </label>
+    <label class="checkbox-label">
+      <input type="checkbox" name="completed" />
+      Mark as completed
+    </label>
+    <div class="btn-row">
+      <button type="submit" class="btn-primary">
+        <span class="htmx-indicator">Saving...</span>
+        <span>Create Task</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Task List -->
+<div id="task-list">
+  {% include "tasks/partials/task_list.html" %}
+</div>
+{% endblock %}
